@@ -14,7 +14,7 @@ let lastData = null;        // full weather response
 let lastPlace = null;       // { name, country }
 let useFahrenheit = false;  // current temperature unit
 
-// Convert a Celsius value to the active unit, returning a rounded number
+// i Convert a Celsius value to the active unit, returning a rounded number
 function toUnit(celsius) {
   if (useFahrenheit) return Math.round((celsius * 9) / 5 + 32);
   return Math.round(celsius);
