@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biggy Val Weather App</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    
+    <header class="navbar">
+      <h1 class="brand">⛅ Weather App</h1>
+      <div class="search">
+        <input
+          type="text"
+          id="cityInput"
+          class="search-input"
+          placeholder="Search city..."
+          aria-label="City name"
+        />
+        <button id="searchBtn" class="search-btn">Search</button>
+        <button id="unitToggle" class="unit-btn" aria-label="Toggle temperature unit">°C</button>
+      </div>
+    
+      <div id="history" class="history"></div>
+    </header>
+
+    <main>
+      <p id="loading" class="loading" hidden>Loading...</p>
+      <p id="error" class="error" hidden></p>
+
+    
+      <section id="hero" class="hero" hidden>
+        <div id="heroIcon" class="hero-icon">☀️</div>
+        <h2 id="cityName" class="city-name">—</h2>
+        <p id="temp" class="temp">--°C</p>
+        <p id="desc" class="desc">—</p>
+      </section>
+
+      <section id="stats" class="stats" hidden>
+        <div class="stat">
+          <span class="stat-label">Humidity</span>
+          <span id="humidity" class="stat-value">--%</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Wind</span>
+          <span id="wind" class="stat-value">-- km/h</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">UV Index</span>
+          <span id="uv" class="stat-value">—</span>
+        </div>
+      </section>
+
+      <section id="forecastSection" class="forecast" hidden>
+        <h3 class="forecast-title">5-Day Forecast</h3>
+        <div id="forecastList"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

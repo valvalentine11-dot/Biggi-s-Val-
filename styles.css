@@ -1,0 +1,294 @@
+/* ===== Base ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #e9eef2;
+  display: flex;
+  justify-content: center;
+  padding: 24px 12px;
+  min-height: 100vh;
+}
+
+
+.app {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+
+.navbar {
+  background: #1A3C5E;
+  padding: 16px;
+  color: #ffffff;
+}
+
+.brand {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.search {
+  display: flex;
+  gap: 8px;
+}
+
+.search-input {
+  flex: 1;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.search-btn {
+  background: #2E86AB;
+  color: #ffffff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.search-btn:hover {
+  background: #246d8c;
+}
+
+.unit-btn {
+  background: #ffffff;
+  color: #1A3C5E;
+  border: none;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.unit-btn:hover {
+  background: #d9e4ec;
+}
+
+
+.history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.history-btn {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.history-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.anim-spin {
+  display: inline-block;
+  animation: spin 8s linear infinite;
+}
+
+.anim-bounce {
+  display: inline-block;
+  animation: bounce 1.2s ease-in-out infinite;
+}
+
+.anim-pulse {
+  display: inline-block;
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-spin, .anim-bounce, .anim-pulse {
+    animation: none;
+  }
+}
+
+.loading,
+.error {
+  text-align: center;
+  padding: 16px;
+  font-size: 14px;
+}
+
+.loading {
+  color: #1A3C5E;
+}
+
+.error {
+  color: #b00020;
+  background: #fde8ea;
+  margin: 12px;
+  border-radius: 6px;
+}
+
+.hero {
+  background: #2E86AB;
+  color: #ffffff;
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.hero-icon {
+  font-size: 44px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.city-name {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.temp {
+  font-size: 52px;
+  font-weight: bold;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.desc {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.stats {
+  display: flex;
+  border-bottom: 1px solid #eee;
+}
+
+.stat {
+  flex: 1;
+  text-align: center;
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-right: 1px solid #eee;
+}
+
+.stat:last-child {
+  border-right: none;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #888;
+}
+
+.stat-value {
+  font-size: 14px;
+  font-weight: bold;
+  color: #1A3C5E;
+}
+
+.forecast {
+  background: #ffffff;
+  padding: 16px;
+}
+
+.forecast-title {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: #888;
+  margin-bottom: 8px;
+}
+
+.forecast-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 6px;
+  border-bottom: 1px solid #f0f0f0;
+  transition: all 0.2s ease;
+}
+
+.forecast-row:last-child {
+  border-bottom: none;
+}
+
+.forecast-row:hover {
+  background: #f5f9fb;
+}
+
+.forecast-day {
+  font-weight: bold;
+  color: #1A3C5E;
+  font-size: 14px;
+  flex: 1;
+}
+
+.forecast-icon {
+  font-size: 20px;
+  flex: 1;
+  text-align: center;
+}
+
+.forecast-temps {
+  flex: 1;
+  text-align: right;
+}
+
+.forecast-high {
+  font-weight: bold;
+  color: #1A3C5E;
+  font-size: 14px;
+}
+
+.forecast-low {
+  color: #999;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 0;
+  }
+
+  .app {
+    border-radius: 0;
+    max-width: 100%;
+    box-shadow: none;
+  }
+
+  .temp {
+    font-size: 44px;
+  }
+}
