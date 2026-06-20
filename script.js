@@ -10,32 +10,38 @@ const forecastList = document.getElementById("forecastList");
 const unitToggle = document.getElementById("unitToggle");
 const historyEl = document.getElementById("history");
 
+let lastData = null;        // full weather response
+let lastPlace = null;       // { name, country }
+let useFahrenheit = false;  // current temperature unit
 
-let lastData = null;        
-let lastPlace = null;       
-let useFahrenheit = false;  
-
+// Convert a Celsius value to the active unit, returning a rounded number
 function toUnit(celsius) {
   if (useFahrenheit) return Math.round((celsius * 9) / 5 + 32);
   return Math.round(celsius);
 }
 
+// Return the unit symbol string for the active unit
 function unitSymbol() {
   return useFahrenheit ? "°F" : "°C";
 }
 
+// Get coordinates for a city name using the Open-Meteo Geocoding API
 async function getCoordinates(city) {
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
     city
   )}&count=1&language=en&format=json`;
   const res = await fetch(url);
   const data = await res.json();
+  // No results means the city was not found
   if (!data.results || data.results.length === 0) {
     return null;
   }
   return data.results[0];
 }
 
+// Fetch current weather and 5-day forecast for given coordinates.
+// We always request in Celsius and convert on the client so the unit
+// toggle never needs to re-fetch.
 async function getWeather(lat, lon) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,uv_index_max&timezone=auto`;
   const res = await fetch(url);
@@ -43,6 +49,7 @@ async function getWeather(lat, lon) {
   return data;
 }
 
+// Convert a WMO weather code into a description and emoji icon
 function getWeatherDescription(code) {
   if (code === 0) return { desc: "Clear sky", icon: "☀️" };
   if ([1, 2, 3].includes(code)) return { desc: "Partly cloudy", icon: "⛅" };
@@ -64,6 +71,7 @@ function getUvLabel(uv) {
   return "Extreme";
 }
 
+// Update the DOM with the current weather data
 function displayCurrentWeather(data, cityName, country) {
   const current = data.current;
   const { desc, icon } = getWeatherDescription(current.weather_code);
@@ -96,11 +104,13 @@ function getIconAnimationClass(code) {
   return "anim-pulse";                           // everything else pulses gently
 }
 
+// Update the DOM with the 5-day forecast
 function displayForecast(daily) {
   forecastList.innerHTML = "";
 
   for (let i = 0; i < 5; i++) {
     const dateStr = daily.time[i];
+    // Turn the date string into a weekday name
     const dayName = new Date(dateStr).toLocaleDateString("en-US", {
       weekday: "long",
     });
@@ -130,6 +140,7 @@ function rerender() {
   displayForecast(lastData.daily);
 }
 
+// Show an error message and hide the weather panels
 function showError(message) {
   errorEl.textContent = message;
   errorEl.hidden = false;
@@ -138,10 +149,14 @@ function showError(message) {
   forecastSection.hidden = true;
 }
 
+// Toggle the loading message
 function setLoading(isLoading) {
   loadingEl.hidden = !isLoading;
 }
 
+// ===== Search history (localStorage) =====
+
+// Read the saved search history array from localStorage
 function getHistory() {
   try {
     return JSON.parse(localStorage.getItem("weatherHistory")) || [];
@@ -150,8 +165,10 @@ function getHistory() {
   }
 }
 
+// Add a city to the front of the history, keeping only the last 5 unique names
 function saveToHistory(city) {
   let history = getHistory();
+  // Remove any existing entry (case-insensitive) so it moves to the front
   history = history.filter((c) => c.toLowerCase() !== city.toLowerCase());
   history.unshift(city);
   history = history.slice(0, 5);
@@ -159,6 +176,7 @@ function saveToHistory(city) {
   renderHistory();
 }
 
+// Render the history as quick-access buttons under the search bar
 function renderHistory() {
   const history = getHistory();
   historyEl.innerHTML = "";
@@ -175,6 +193,7 @@ function renderHistory() {
 }
 
 
+// Fetch and display weather for an already-resolved place object
 async function loadPlace(place) {
   const weather = await getWeather(place.latitude, place.longitude);
   lastData = weather;
@@ -183,6 +202,7 @@ async function loadPlace(place) {
   displayForecast(weather.daily);
 }
 
+// Main function triggered by the Search button
 async function handleSearch() {
   const city = cityInput.value.trim();
   if (!city) {
@@ -210,11 +230,14 @@ async function handleSearch() {
   }
 }
 
+// ===== Geolocation bonus =====
 
+// Reverse-friendly load: fetch weather straight from the browser's coordinates
 async function loadByGeolocation(lat, lon) {
   errorEl.hidden = true;
   setLoading(true);
   try {
+    // Find the nearest named place so we can show a city + country label
     const url = `https://geocoding-api.open-meteo.com/v1/search?latitude=${lat}&longitude=${lon}&count=1&language=en&format=json`;
     let place;
     try {
@@ -233,6 +256,7 @@ async function loadByGeolocation(lat, lon) {
     displayCurrentWeather(weather, name, country);
     displayForecast(weather.daily);
   } catch (err) {
+    // If geolocation weather fails, fall back to a default city
     cityInput.value = "Lagos";
     handleSearch();
   } finally {
@@ -240,11 +264,13 @@ async function loadByGeolocation(lat, lon) {
   }
 }
 
+// Try the browser geolocation on load, falling back to Lagos
 function initLocation() {
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
       (pos) => loadByGeolocation(pos.coords.latitude, pos.coords.longitude),
       () => {
+        // User denied or it failed — show a default city instead
         cityInput.value = "Lagos";
         handleSearch();
       },
@@ -256,17 +282,20 @@ function initLocation() {
   }
 }
 
+// ===== Events =====
 searchBtn.addEventListener("click", handleSearch);
 cityInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") handleSearch();
 });
 
+// Unit toggle: flip the flag, update the label, re-render cached data
 unitToggle.addEventListener("click", () => {
   useFahrenheit = !useFahrenheit;
   unitToggle.textContent = useFahrenheit ? "°F" : "°C";
   rerender();
 });
 
+// On load: render saved history, then try geolocation
 window.addEventListener("load", () => {
   renderHistory();
   initLocation();
